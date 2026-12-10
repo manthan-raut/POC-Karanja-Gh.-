@@ -38,31 +38,38 @@
 
 <body class="app-body">
   <header class="app-header">
-    <div class="header-left">
-      <div class="emblem-circle"><i class="ph ph-shield-check"></i></div>
-      <h1 class="header-portal-title">Karanja (Gh.) GIS Portal</h1>
-    </div>
+    <a class="header-brand" href="#/dashboard" aria-label="Karanja (Gh.) Property Tax GIS Portal — dashboard">
+      <span class="header-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M8 24V12l8-5 8 5v12h-5v-7h-6v7z" fill="currentColor"/></svg></span>
+      <span class="header-brand-text">
+        <span class="header-brand-sub">Karanja (Gh.) Nagar Panchayat</span>
+        <span class="header-portal-title">Property Tax GIS Portal</span>
+      </span>
+    </a>
 
-    <nav class="header-nav-center">
-      <a href="#/dashboard" class="header-nav-item active" data-route="dashboard"><i class="ph ph-squares-four"></i> <span>Dashboard</span></a>
-      <a href="#/map" class="header-nav-item" data-route="map"><i class="ph ph-map-trifold"></i> <span>Map View</span></a>
-      <a href="#/tax-records" class="header-nav-item" data-route="tax-records"><i class="ph ph-receipt"></i> <span>Tax Records</span></a>
-      <a href="#/reports" class="header-nav-item" data-route="reports"><i class="ph ph-chart-pie"></i> <span>Reports</span></a>
+    <nav class="header-nav-center" aria-label="Main">
+      <a href="#/dashboard" class="header-nav-item active" data-route="dashboard" title="Dashboard" aria-label="Dashboard"><i class="ph ph-squares-four" aria-hidden="true"></i> <span>Dashboard</span></a>
+      <a href="#/map" class="header-nav-item" data-route="map" title="Map View" aria-label="Map View"><i class="ph ph-map-trifold" aria-hidden="true"></i> <span>Map View</span></a>
+      <a href="#/tax-records" class="header-nav-item" data-route="tax-records" title="Tax Records" aria-label="Tax Records"><i class="ph ph-receipt" aria-hidden="true"></i> <span>Tax Records</span></a>
+      <a href="#/reports" class="header-nav-item" data-route="reports" title="Reports" aria-label="Reports"><i class="ph ph-chart-pie-slice" aria-hidden="true"></i> <span>Reports</span></a>
     </nav>
 
     <div class="header-right">
-      <div class="header-dropdown-wrap">
-        <button id="btn-header-modules" class="btn-header-collapse" title="Modules">
-          <i class="ph ph-squares-four"></i> <span>Modules</span> <i class="ph ph-caret-down"></i>
+      <div class="header-dropdown-wrap header-menu-narrow">
+        <button id="btn-header-modules" class="btn-header-collapse" aria-label="Open menu" aria-haspopup="true" aria-controls="header-modules-menu">
+          <i class="ph ph-list" aria-hidden="true"></i>
         </button>
         <div id="header-modules-menu" class="header-dropdown-menu hidden">
           <a href="#/dashboard" class="header-dropdown-item" data-route="dashboard"><i class="ph ph-squares-four"></i> Dashboard</a>
           <a href="#/map" class="header-dropdown-item" data-route="map"><i class="ph ph-map-trifold"></i> Map View</a>
           <a href="#/tax-records" class="header-dropdown-item" data-route="tax-records"><i class="ph ph-receipt"></i> Tax Records</a>
-          <a href="#/reports" class="header-dropdown-item" data-route="reports"><i class="ph ph-chart-pie"></i> Reports</a>
+          <a href="#/reports" class="header-dropdown-item" data-route="reports"><i class="ph ph-chart-pie-slice"></i> Reports</a>
         </div>
       </div>
-      <button id="btn-logout" class="btn btn-logout-pill"><i class="ph ph-sign-out"></i> Log out</button>
+      <div class="header-user" title="Signed in as admin@gmail.com">
+        <span class="header-avatar" aria-hidden="true">A</span>
+        <span class="header-user-text"><span class="header-user-name">Admin</span><span class="header-user-role">Tax department</span></span>
+      </div>
+      <button id="btn-logout" class="btn-logout" title="Sign out"><i class="ph ph-sign-out" aria-hidden="true"></i> <span>Sign out</span></button>
     </div>
   </header>
 

@@ -16,7 +16,10 @@ window.Router = (function () {
 
   function show() {
     const { route, params } = current();
-    document.querySelectorAll('[data-route]').forEach(a => a.classList.toggle('active', a.dataset.route === route));
+    document.querySelectorAll('[data-route]').forEach(a => {
+      a.classList.toggle('active', a.dataset.route === route);
+      if (a.dataset.route === route) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
     document.querySelectorAll('.page-section').forEach(s => s.classList.toggle('active-section', s.id === `sec-${route}`));
     try {
       pages[route](params);

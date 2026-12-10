@@ -27,16 +27,27 @@
         const email = document.getElementById('email').value.trim();
         const pass = document.getElementById('password').value;
         const errorEl = document.getElementById('login-error');
-        if (email === demoUser.email && pass === demoUser.password) {
-          sessionStorage.setItem(sessionKey, 'true');
-          document.body.style.transition = 'opacity 400ms ease';
-          document.body.style.opacity = '0';
-          setTimeout(() => { window.location.href = 'app.html'; }, 400);
-        } else {
-          errorEl.textContent = 'Invalid credentials. Please try again.';
+        const fields = [document.getElementById('email'), document.getElementById('password')];
+        const submit = form.querySelector('[type="submit"]');
+        const fail = msg => {
+          errorEl.textContent = msg;
           errorEl.classList.add('show');
-          setTimeout(() => errorEl.classList.remove('show'), 3000);
+          fields.forEach(f => f.setAttribute('aria-invalid', 'true'));
+        };
+        if (!email || !pass) { fail('Enter your email and password.'); return; }
+        if (email === demoUser.email && pass === demoUser.password) {
+          errorEl.classList.remove('show');
+          if (submit) { submit.classList.add('is-loading'); submit.querySelector('.label') && (submit.querySelector('.label').textContent = 'Signing in…'); }
+          sessionStorage.setItem(sessionKey, 'true');
+          setTimeout(() => { window.location.href = 'app.html'; }, 350);
+        } else {
+          fail('The email or password is not correct. Please try again.');
         }
+      });
+      // The error stays until the user changes a field
+      form.addEventListener('input', () => {
+        document.getElementById('login-error').classList.remove('show');
+        form.querySelectorAll('[aria-invalid]').forEach(f => f.removeAttribute('aria-invalid'));
       });
     }
 
