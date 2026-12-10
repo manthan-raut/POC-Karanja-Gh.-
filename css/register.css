@@ -1,0 +1,102 @@
+/* css/register.css
+ * Components specific to the Karanja assessment register: floor-wise assessment
+ * tables, tax-head breakdowns, extra status colours and the Marathi font fallback.
+ * Everything else comes from the shared design system (base / layout / components / map).
+ */
+
+:root {
+  /* The register is mostly Marathi: Inter has no Devanagari glyphs, Noto Sans Devanagari fills in */
+  --font-family: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+body { font-feature-settings: 'cv11', 'ss01'; }
+/* Figures line up in tables and stat cards */
+table, .msp-stat strong, .ws-item strong, .bp-table, .stat-value { font-variant-numeric: tabular-nums; }
+body, button, input, select, textarea { font-family: var(--font-family); }
+
+/* The `hidden` attribute must win over component display rules (e.g. .notice is flex) */
+[hidden] { display: none !important; }
+
+/* ---- Status badges (assessment status) -------------------------------- */
+.status-badge.exempt   { background: rgba(99, 102, 241, 0.1); color: #4f46e5; }
+.status-badge.deleted  { background: rgba(100, 116, 139, 0.12); color: #475569; text-decoration: line-through; }
+.status-badge.unassessed { background: rgba(239, 68, 68, 0.1); color: #dc2626; }
+
+/* ---- Notice banner (e.g. "footprints not supplied yet") --------------- */
+.notice {
+  display: flex; gap: 0.6rem; align-items: flex-start;
+  padding: 0.75rem 1rem; border-radius: var(--radius-sm);
+  background: rgba(0, 180, 216, 0.08); border: 1px solid rgba(0, 180, 216, 0.25);
+  color: #0c4a6e; font-size: 0.82rem; line-height: 1.45;
+}
+.notice i { font-size: 1.1rem; margin-top: 0.05rem; }
+.notice.warn { background: rgba(245, 158, 11, 0.08); border-color: rgba(245, 158, 11, 0.3); color: #78350f; }
+
+/* ---- Floor-wise assessment table ---------------------------------------- */
+.floor-table-wrap { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 8px; }
+.floor-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+.floor-table th {
+  background: #f1f5f9; color: #475569; font-weight: 700; text-align: left;
+  padding: 0.45rem 0.55rem; white-space: nowrap; border-bottom: 1px solid #e2e8f0;
+}
+.floor-table td { padding: 0.4rem 0.55rem; border-bottom: 1px solid #f1f5f9; color: #0f172a; }
+.floor-table tr:last-child td { border-bottom: none; }
+.floor-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.floor-table tfoot td { background: #f8fafc; font-weight: 700; border-top: 1px solid #e2e8f0; }
+.floor-table .muted { color: #94a3b8; }
+.floor-table.compact { font-size: 0.7rem; }
+.floor-table.compact th, .floor-table.compact td { padding: 0.3rem 0.4rem; }
+
+/* ---- Tax-head breakdown -------------------------------------------------- */
+.tax-heads { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0.45rem; }
+.tax-head {
+  padding: 0.5rem 0.6rem; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0;
+}
+.tax-head span { display: block; font-size: 0.62rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.02em; }
+.tax-head small { display: block; font-size: 0.68rem; color: #94a3b8; }
+.tax-head strong { display: block; margin-top: 0.15rem; font-size: 0.88rem; color: #0f172a; font-variant-numeric: tabular-nums; }
+.tax-head.is-zero strong { color: #cbd5e1; }
+.tax-head.total { background: rgba(10, 66, 89, 0.06); border-color: rgba(10, 66, 89, 0.18); }
+.tax-head.total strong { color: var(--color-primary); font-size: 1rem; }
+
+/* ---- Section headings inside modals / panel ------------------------------ */
+.sub-heading {
+  display: flex; align-items: center; gap: 0.4rem; margin: 1rem 0 0.5rem;
+  font-size: 0.72rem; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.04em;
+}
+.detail-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem 1rem;
+  background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.85rem 1rem; font-size: 0.82rem;
+}
+.detail-grid div > span { display: block; font-size: 0.66rem; font-weight: 700; color: #64748b; text-transform: uppercase; }
+.detail-grid div > strong { display: block; color: #0f172a; font-weight: 600; word-break: break-word; }
+.chip-list { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.chip {
+  display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.15rem 0.5rem; border-radius: 99px;
+  background: #f1f5f9; color: #334155; font-size: 0.72rem; font-weight: 600;
+}
+.chip.warn { background: rgba(245, 158, 11, 0.12); color: #92400e; }
+
+/* ---- Photo / plan tiles in the details modal ----------------------------- */
+.pm-media { position: relative; height: 210px; border-radius: 8px; overflow: hidden; cursor: zoom-in; background: #0f172a; }
+.pm-media.is-plan { background: #fff; border: 1px solid #cbd5e1; }
+.pm-media img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+/* ---- Table helpers ------------------------------------------------------- */
+.tr-filters select, .tr-filters input {
+  padding: 0.55rem 0.75rem; border: 1px solid var(--color-border-light); border-radius: var(--radius-sm);
+  font-size: 0.85rem; background: #fff;
+}
+.tr-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem; }
+.tr-table th { padding: 0.8rem 0.9rem; font-weight: 700; background: rgba(10, 66, 89, 0.04); border-bottom: 1px solid var(--color-border-light); white-space: nowrap; }
+.tr-table td { padding: 0.75rem 0.9rem; border-bottom: 1px solid var(--color-border-light); vertical-align: top; }
+.tr-table tbody tr:hover { background: rgba(0, 0, 0, 0.015); }
+.tr-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.tr-table .prop-id { font-weight: 700; color: var(--color-primary); white-space: nowrap; }
+.tr-table .sub { display: block; font-size: 0.72rem; color: #64748b; font-weight: 500; margin-top: 0.1rem; }
+.tr-table .clip { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- Print: only the assessment card ------------------------------------- */
+@media print {
+  .floor-table { font-size: 9pt; }
+  .tax-heads { grid-template-columns: repeat(4, 1fr); }
+}

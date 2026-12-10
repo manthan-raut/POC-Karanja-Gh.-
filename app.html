@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230A4259%27/%3E%3Cpath d=%27M8 24V12l8-5 8 5v12h-5v-7h-6v7z%27 fill=%27%2300B4D8%27/%3E%3C/svg%3E">
+  <title>Karanja (Gh.) GIS Portal</title>
+
+  <!-- Browser-extension crash guard: some shopping extensions inject scripts that throw -->
+  <script>
+    window.addEventListener('error', function (e) {
+      if (e.filename && /content\.ts|affiliate|extension|BHK/.test(e.filename)) {
+        e.stopImmediatePropagation();
+        return true;
+      }
+    }, true);
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- UMD libraries MUST load before the ArcGIS API, or its Dojo AMD loader claims their define() calls -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+  <link rel="stylesheet" href="https://js.arcgis.com/4.29/esri/themes/light/main.css">
+  <script src="https://js.arcgis.com/4.29/"></script>
+
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/map.css">
+  <link rel="stylesheet" href="css/register.css">
+</head>
+
+<body class="app-body">
+  <header class="app-header">
+    <div class="header-left">
+      <div class="emblem-circle"><i class="ph ph-shield-check"></i></div>
+      <h1 class="header-portal-title">Karanja (Gh.) GIS Portal</h1>
+    </div>
+
+    <nav class="header-nav-center">
+      <a href="#/dashboard" class="header-nav-item active" data-route="dashboard"><i class="ph ph-squares-four"></i> <span>Dashboard</span></a>
+      <a href="#/map" class="header-nav-item" data-route="map"><i class="ph ph-map-trifold"></i> <span>Map View</span></a>
+      <a href="#/tax-records" class="header-nav-item" data-route="tax-records"><i class="ph ph-receipt"></i> <span>Tax Records</span></a>
+      <a href="#/reports" class="header-nav-item" data-route="reports"><i class="ph ph-chart-pie"></i> <span>Reports</span></a>
+    </nav>
+
+    <div class="header-right">
+      <div class="header-dropdown-wrap">
+        <button id="btn-header-modules" class="btn-header-collapse" title="Modules">
+          <i class="ph ph-squares-four"></i> <span>Modules</span> <i class="ph ph-caret-down"></i>
+        </button>
+        <div id="header-modules-menu" class="header-dropdown-menu hidden">
+          <a href="#/dashboard" class="header-dropdown-item" data-route="dashboard"><i class="ph ph-squares-four"></i> Dashboard</a>
+          <a href="#/map" class="header-dropdown-item" data-route="map"><i class="ph ph-map-trifold"></i> Map View</a>
+          <a href="#/tax-records" class="header-dropdown-item" data-route="tax-records"><i class="ph ph-receipt"></i> Tax Records</a>
+          <a href="#/reports" class="header-dropdown-item" data-route="reports"><i class="ph ph-chart-pie"></i> Reports</a>
+        </div>
+      </div>
+      <button id="btn-logout" class="btn btn-logout-pill"><i class="ph ph-sign-out"></i> Log out</button>
+    </div>
+  </header>
+
+  <div class="app-container">
+    <main id="app-content" class="content-area">
+      <section id="sec-dashboard" class="page-section active-section">
+        <div id="dashboard-mount"></div>
+      </section>
+
+      <section id="sec-map" class="page-section">
+        <div id="map-mount" class="full-bleed-map"></div>
+      </section>
+
+      <section id="sec-tax-records" class="page-section">
+        <div class="section-header">
+          <h2>Tax Records</h2>
+          <p class="text-muted">Assessment register with floor-wise details, survey photos and plans.</p>
+        </div>
+        <div id="tax-records-mount"></div>
+      </section>
+
+      <section id="sec-reports" class="page-section">
+        <div class="section-header">
+          <h2>Reports</h2>
+          <p class="text-muted">Preview, print and export register reports.</p>
+        </div>
+        <div id="reports-mount"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Photo / plan viewer (js/mediaViewer.js) -->
+  <div id="photo-lightbox-modal" class="photo-lightbox-modal" role="dialog" aria-modal="true" aria-label="Photo and plan viewer">
+    <div class="photo-lightbox-dialog">
+      <div class="photo-lightbox-header">
+        <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap; flex:1; min-width:0;">
+          <div class="photo-lightbox-title" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:320px;">
+            <i class="ph ph-image"></i> <span id="photo-lightbox-caption">Property photo</span>
+          </div>
+          <div class="lightbox-mode-switcher" id="lightbox-mode-switcher" style="display:none;">
+            <button class="lightbox-mode-btn active" id="btn-lb-mode-photos" data-lb="mode-photos"><i class="ph ph-camera"></i> Photos (<span id="lb-photos-count">0</span>)</button>
+            <button class="lightbox-mode-btn" id="btn-lb-mode-plans" data-lb="mode-plans"><i class="ph ph-blueprint"></i> Plans (<span id="lb-plans-count">0</span>)</button>
+          </div>
+        </div>
+        <div class="lightbox-zoom-toolbar">
+          <button class="lightbox-zoom-btn" data-lb="zoom-out" title="Zoom out"><i class="ph ph-magnifying-glass-minus"></i></button>
+          <input type="range" id="lightbox-zoom-slider" min="1" max="6" step="0.1" value="1" aria-label="Zoom">
+          <span class="lightbox-zoom-val" id="lightbox-zoom-val">100%</span>
+          <button class="lightbox-zoom-btn" data-lb="zoom-in" title="Zoom in"><i class="ph ph-magnifying-glass-plus"></i></button>
+          <button class="btn btn-secondary btn-sm" data-lb="zoom-reset" style="padding:0.15rem 0.45rem; font-size:0.68rem; margin-left:0.25rem;">Reset</button>
+        </div>
+        <button class="btn-icon" data-lb="close" title="Close (Esc)"><i class="ph ph-x"></i></button>
+      </div>
+
+      <div class="photo-lightbox-img-wrap" id="photo-lightbox-img-wrap">
+        <button class="lightbox-nav-btn prev" id="btn-lightbox-nav-prev" data-lb="prev" title="Previous (←)"><i class="ph ph-caret-left"></i></button>
+        <img id="photo-lightbox-img" class="photo-lightbox-img" alt="">
+        <button class="lightbox-nav-btn next" id="btn-lightbox-nav-next" data-lb="next" title="Next (→)"><i class="ph ph-caret-right"></i></button>
+        <div class="lightbox-counter-badge"><span id="lb-counter-current">1</span> of <span id="lb-counter-total">1</span></div>
+      </div>
+
+      <div class="lightbox-thumbs-strip" id="lightbox-thumbs-strip" style="display:none;"></div>
+
+      <div class="photo-lightbox-footer">
+        <div class="lightbox-footer-nav" style="display:flex; align-items:center; gap:0.5rem;">
+          <button class="btn btn-secondary btn-sm" id="btn-lb-prev-foot" data-lb="prev"><i class="ph ph-caret-left"></i> Prev</button>
+          <span id="lightbox-footer-count" style="font-weight:700; color:#0f172a; font-size:0.75rem;">1 / 1</span>
+          <button class="btn btn-secondary btn-sm" id="btn-lb-next-foot" data-lb="next">Next <i class="ph ph-caret-right"></i></button>
+        </div>
+        <span id="photo-lightbox-meta" style="flex:1; text-align:center; padding:0 0.5rem; font-size:0.75rem; color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></span>
+        <button id="btn-lightbox-download" class="btn btn-secondary btn-sm"><i class="ph ph-download-simple"></i> Download</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Printable assessment card (js/propertyView.js) -->
+  <div id="property-print-modal" class="print-modal-overlay" role="dialog" aria-modal="true" aria-label="Assessment card print preview">
+    <div class="print-modal-container">
+      <div class="print-modal-toolbar">
+        <div style="display:flex; align-items:center; gap:0.5rem; font-weight:700;"><i class="ph ph-printer"></i> Assessment card — print preview</div>
+        <div style="display:flex; gap:0.5rem;">
+          <button class="btn btn-primary btn-sm" id="btn-print-card"><i class="ph ph-printer"></i> Print / Save PDF</button>
+          <button class="btn btn-secondary btn-sm" id="btn-close-print"><i class="ph ph-x"></i> Close</button>
+        </div>
+      </div>
+      <div class="print-modal-body"><div id="printable-property-card" class="official-sheet"></div></div>
+    </div>
+  </div>
+
+  <!-- Configuration & helpers -->
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+
+  <!-- Data built by scripts/build_data.py -->
+  <script src="data/summaryStats.js"></script>
+  <script src="data/taxRecordsData.js"></script>
+  <script src="data/councilData.js"></script>
+  <script src="data/gisLayers.js"></script>
+  <script src="data/wardsData.js"></script>
+  <script src="data/buildingsData.js"></script>
+  <script src="data/buildingLinks.js"></script>
+
+  <!-- Core services -->
+  <script src="js/taxDataService.js"></script>
+  <script src="js/buildingLinks.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/sidebar.js"></script>
+  <script src="js/mediaViewer.js"></script>
+  <script src="js/propertyView.js"></script>
+
+  <!-- Pages (each registers itself with Router) -->
+  <script src="js/dashboard.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/mapTools.js"></script>
+  <script src="js/propertyPanel.js"></script>
+  <script src="js/taxRecords.js"></script>
+  <script src="js/reports.js"></script>
+  <script src="js/export/exportPdf.js"></script>
+  <script src="js/export/exportExcel.js"></script>
+  <script src="js/export/exportCsv.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      initHeaderMenu();
+      document.getElementById('btn-print-card').addEventListener('click', function () { window.print(); });
+      document.getElementById('btn-close-print').addEventListener('click', function () {
+        document.getElementById('property-print-modal').classList.remove('active');
+      });
+      Router.start();
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230A4259%27/%3E%3Cpath d=%27M8 24V12l8-5 8 5v12h-5v-7h-6v7z%27 fill=%27%2300B4D8%27/%3E%3C/svg%3E">
+  <title>Karanja (Gh.) Property Tax GIS Portal</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/register.css">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+</head>
+
+<body>
+  <main id="landing-view" class="view-active hero-section">
+    <div class="hero-content">
+      <div class="hero-badge">नगर पंचायत कारंजा (घा.) • Wardha</div>
+      <h1 class="hero-title">Ward-wise Property Tax GIS Portal</h1>
+      <p class="hero-subtitle">Assessment register, survey photos, floor plans and reports for Karanja (Gh.) Nagar Panchayat.</p>
+      <button id="btn-show-login" class="btn btn-primary btn-lg btn-nested">
+        <span>Access Portal</span>
+        <div class="btn-inner-icon"><i class="ph ph-arrow-right"></i></div>
+      </button>
+    </div>
+  </main>
+
+  <main id="login-view" class="view-hidden login-section">
+    <div class="double-bezel-card login-card">
+      <div class="card-inner">
+        <button id="btn-back-home" class="btn-icon mb-4" title="Back"><i class="ph ph-arrow-left"></i></button>
+        <h2 class="h2 mb-2">Welcome back</h2>
+        <p class="text-muted mb-6">Enter your credentials to access the portal.</p>
+        <form id="login-form">
+          <div class="input-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" autocomplete="username" required>
+          </div>
+          <div class="input-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" autocomplete="current-password" required>
+          </div>
+          <div id="login-error" class="error-message" role="alert"></div>
+          <button type="submit" class="btn btn-primary w-full mt-4">Login</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Landing <-> login view switch
+    function showView(id) {
+      ['landing-view', 'login-view'].forEach(function (v) {
+        var el = document.getElementById(v);
+        el.classList.toggle('view-active', v === id);
+        el.classList.toggle('view-hidden', v !== id);
+      });
+    }
+    document.getElementById('btn-show-login').addEventListener('click', function () {
+      showView('login-view');
+      document.getElementById('email').focus();
+    });
+    document.getElementById('btn-back-home').addEventListener('click', function () { showView('landing-view'); });
+  </script>
+</body>
+
+</html>

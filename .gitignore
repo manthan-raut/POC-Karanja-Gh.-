@@ -1,0 +1,19 @@
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Python / temp
+__pycache__/
+*.pyc
+*.tmp
+*.log
+
+# Photo archives (the extracted WARD-n folders are what the portal uses)
+*.rar
+*.zip
+
+# Duplicate JSON outputs of the builder (the portal loads data/*.js)
+data/*.json
+data/*.geojson
+!data/linkReport.json
