@@ -6,7 +6,7 @@ const path = require('path');
 
 const root = path.join(__dirname, '..');
 const html = ['app.html', 'index.html'].map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
-const files = [...new Set([...html.matchAll(/<script src="((?:js|data)\/[^"]+)"/g)].map(m => m[1]))];
+const files = [...new Set([...html.matchAll(/<script src="((?:js|data)\/[^"?]+)(?:\?[^"]*)?"/g)].map(m => m[1]))];
 
 let failed = 0;
 for (const f of files) {
